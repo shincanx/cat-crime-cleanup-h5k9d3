@@ -50,10 +50,9 @@ def source_image() -> Path:
 def destination_image() -> Path:
     # The bounty harness names the output folder through the environment.
     # Refusing to guess a fallback keeps failures obvious and early.
-    raw = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if not raw:
+    if not os.environ.get("MAKEFUN_OUTPUT_DIR"):
         raise SystemExit("MAKEFUN_OUTPUT_DIR is not set")
-    return Path(raw) / "entry.png"
+    return Path(os.path.join(os.environ["MAKEFUN_OUTPUT_DIR"], "entry.png"))
 
 
 def main() -> int:
@@ -64,7 +63,7 @@ def main() -> int:
     # Then resolve where the harness expects the delivered picture.
     dst = destination_image()
     # Create the output folder if the harness has not already.
-    dst.parent.mkdir(parents=True, exist_ok=True)
+    os.makedirs(os.environ["MAKEFUN_OUTPUT_DIR"], exist_ok=True)
     # Copy bytes exactly; the joke needs no recompression here.
     shutil.copyfile(src, dst)
     # Verify the copy landed intact before claiming success.
